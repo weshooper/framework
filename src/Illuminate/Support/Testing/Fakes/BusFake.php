@@ -387,13 +387,19 @@ class BusFake implements Fake, QueueingDispatcher
     }
 
     /**
-     * Assert no chained jobs was dispatched.
+     * Assert that no jobs were dispatched with a chain.
      *
      * @return void
      */
     public function assertNothingChained()
     {
-        $this->assertNothingDispatched();
+        $chainedJobs = (new Collection([$this->commands, $this->commandsSync, $this->commandsAfterResponse]))
+            ->flatMap(fn ($commands) => array_merge(...array_values($commands)))
+            ->filter(fn ($command) => ! empty($command->chained ?? null))
+            ->map(fn ($command) => get_class($command))
+            ->unique();
+
+        PHPUnit::assertEmpty($chainedJobs->all(), "The following jobs were dispatched with a chain unexpectedly:\n\n- {$chainedJobs->join("\n- ")}\n");
     }
 
     /**

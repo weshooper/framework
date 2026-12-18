@@ -604,17 +604,44 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertNothingChained();
     }
 
+    public function testAssertNothingChainedPassesWhenJobsAreDispatchedWithoutAChain()
+    {
+        $this->fake->dispatch(new ChainedJobStub);
+        $this->fake->dispatchSync(new BusJobStub);
+        $this->fake->dispatchAfterResponse(new OtherBusJobStub);
+
+        $this->fake->assertNothingChained();
+    }
+
     public function testAssertNothingChainedFails()
     {
-        $this->fake->chain([new ChainedJobStub])->dispatch();
+        $this->fake->chain([new ChainedJobStub, new OtherBusJobStub])->dispatch();
 
         try {
-            $this->fake->assertNothingDispatched();
+            $this->fake->assertNothingChained();
             $this->fail();
         } catch (ExpectationFailedException $e) {
-            $this->assertStringContainsString('The following jobs were dispatched unexpectedly:', $e->getMessage());
+            $this->assertStringContainsString('The following jobs were dispatched with a chain unexpectedly:', $e->getMessage());
             $this->assertStringContainsString(ChainedJobStub::class, $e->getMessage());
         }
+    }
+
+    #[DataProvider('nonQueuedDispatchMethods')]
+    public function testAssertNothingChainedFailsForNonQueuedJobsWithAChain(string $method)
+    {
+        $this->fake->{$method}((new ChainedJobStub)->chain([new OtherBusJobStub]));
+
+        $this->expectException(ExpectationFailedException::class);
+
+        $this->fake->assertNothingChained();
+    }
+
+    public static function nonQueuedDispatchMethods(): array
+    {
+        return [
+            'sync' => ['dispatchSync'],
+            'after response' => ['dispatchAfterResponse'],
+        ];
     }
 
     public function testDispatchingAfterResponsesCanBeToggledOnTheFake()
