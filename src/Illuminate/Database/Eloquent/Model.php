@@ -39,6 +39,7 @@ use LogicException;
 use ReflectionClass;
 use ReflectionMethod;
 use Stringable;
+use UnitEnum;
 
 use function array_key_exists;
 use function call_user_func;
@@ -2289,7 +2290,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function getConnectionName()
     {
-        return enum_value($this->connection);
+        return $this->connection instanceof UnitEnum ? enum_value($this->connection) : $this->connection;
     }
 
     /**

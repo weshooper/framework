@@ -96,7 +96,7 @@ class DatabaseManager implements ConnectionResolverInterface
      */
     public function connection($name = null)
     {
-        $name = enum_value($name) ?: $this->getDefaultConnection();
+        $name = ($name instanceof UnitEnum ? enum_value($name) : $name) ?: $this->getDefaultConnection();
 
         // If we haven't created this connection, we'll create it based on the config
         // provided in the application. Once we've created the connections we will

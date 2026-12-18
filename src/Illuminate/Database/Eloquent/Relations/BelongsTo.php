@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Concerns\ComparesRelatedModels;
 use Illuminate\Database\Eloquent\Relations\Concerns\InteractsWithDictionary;
 use Illuminate\Database\Eloquent\Relations\Concerns\SupportsDefaultModels;
+use UnitEnum;
 
 use function Illuminate\Support\enum_value;
 use function in_array;
@@ -371,7 +372,7 @@ class BelongsTo extends Relation
     {
         $foreignKey = $model->{$this->foreignKey};
 
-        return enum_value($foreignKey);
+        return $foreignKey instanceof UnitEnum ? enum_value($foreignKey) : $foreignKey;
     }
 
     /**

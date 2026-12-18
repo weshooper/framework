@@ -4815,7 +4815,7 @@ class Builder implements BuilderContract
      */
     public function castBinding($value)
     {
-        return enum_value($value);
+        return $value instanceof UnitEnum ? enum_value($value) : $value;
     }
 
     /**

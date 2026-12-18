@@ -7,6 +7,7 @@ use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 use ReflectionException;
 use RuntimeException;
+use UnitEnum;
 
 use function is_null;
 use function sprintf;
@@ -69,7 +70,8 @@ abstract class Manager
      */
     public function driver($driver = null)
     {
-        $driver = enum_value($driver) ?: enum_value($this->getDefaultDriver());
+        $driver = ($driver instanceof UnitEnum ? enum_value($driver) : $driver) ?: $this->getDefaultDriver();
+        $driver = $driver instanceof UnitEnum ? enum_value($driver) : $driver;
 
         if (is_null($driver)) {
             throw new InvalidArgumentException(sprintf(
