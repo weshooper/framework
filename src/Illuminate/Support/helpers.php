@@ -99,17 +99,30 @@ if (! function_exists('class_uses_recursive')) {
      */
     function class_uses_recursive($class): array
     {
+        static $cache = [];
+
         if (is_object($class)) {
             $class = $class::class;
         }
 
-        $results = [];
-
-        foreach (array_reverse(class_parents($class) ?: []) + [$class => $class] as $class) {
-            $results += trait_uses_recursive($class);
+        if (isset($cache[$class])) {
+            return $cache[$class];
         }
 
-        return array_unique($results);
+        $results = [];
+
+        foreach (array_reverse(class_parents($class) ?: []) + [$class => $class] as $parent) {
+            $results += trait_uses_recursive($parent);
+        }
+
+        $results = array_unique($results);
+
+        // A loaded class can't gain or lose traits, but a missing one may be defined later...
+        if (class_exists($class, false) || trait_exists($class, false) || interface_exists($class, false)) {
+            $cache[$class] = $results;
+        }
+
+        return $results;
     }
 }
 

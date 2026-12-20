@@ -852,6 +852,23 @@ class SupportHelpersTest extends TestCase
         );
     }
 
+    public function testClassUsesRecursiveDoesNotCacheMissingClasses(): void
+    {
+        $class = 'Illuminate\Tests\Support\SupportTestClassDefinedLater';
+
+        $this->assertSame([], @class_uses_recursive($class));
+
+        class_alias(SupportTestClassOne::class, $class);
+
+        $this->assertSame(
+            [
+                SupportTestTraitTwo::class => SupportTestTraitTwo::class,
+                SupportTestTraitOne::class => SupportTestTraitOne::class,
+            ],
+            class_uses_recursive($class)
+        );
+    }
+
     public function testTraitUsesRecursive(): void
     {
         $this->assertSame(
