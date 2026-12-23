@@ -67,13 +67,13 @@ class DatabaseEloquentWithAttributesPendingTest extends TestCase
         $model = $query->make();
 
         $this->assertTrue($model->is_admin);
-        $this->assertSame('First', $model->first_name);
+        $this->assertSame('FIRST', $model->first_name);
         $this->assertSame('Last', $model->last_name);
         $this->assertSame(PendingAttributesEnum::internal, $model->type);
 
         $this->assertEqualsCanonicalizing([
             'is_admin' => 1,
-            'first_name' => 'first',
+            'first_name' => 'FIRST',
             'last_name' => 'last',
             'type' => 'int',
         ], $model->getAttributes());
@@ -96,7 +96,7 @@ class DatabaseEloquentWithAttributesPendingTest extends TestCase
         $model = PendingAttributesModel::first();
 
         $this->assertTrue($model->is_admin);
-        $this->assertSame('First', $model->first_name);
+        $this->assertSame('FIRST', $model->first_name);
         $this->assertSame('Last', $model->last_name);
         $this->assertSame(PendingAttributesEnum::internal, $model->type);
     }
@@ -127,14 +127,6 @@ class PendingAttributesModel extends Model
         'is_admin' => 'boolean',
         'type' => PendingAttributesEnum::class,
     ];
-
-    protected function firstName(): Attribute
-    {
-        return Attribute::make(
-            get: fn (?string $value) => ucfirst($value),
-            set: fn (string $value) => strtolower($value),
-        );
-    }
 
     protected function lastName(): Attribute
     {

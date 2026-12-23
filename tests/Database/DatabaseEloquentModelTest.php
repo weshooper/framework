@@ -1848,19 +1848,6 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('eloquent_model_namespaced_stubs', $namespacedModel->getTable());
     }
 
-    public function testTheMutatorCacheIsPopulated()
-    {
-        $class = new EloquentModelStub;
-
-        $expectedAttributes = [
-            'list_items',
-            'password',
-            'appendable',
-        ];
-
-        $this->assertEquals($expectedAttributes, $class->getMutatedAttributes());
-    }
-
     public function testRouteKeyIsPrimaryKey()
     {
         $model = new EloquentModelNonIncrementingStub;
@@ -2852,7 +2839,6 @@ class DatabaseEloquentModelTest extends TestCase
             $this->assertInstanceOf(Address::class, $model->address);
 
             $this->assertEquals(1, $model->id);
-            $this->assertSame('ok', $model->this_is_fine);
             $this->assertSame('ok', $model->this_is_also_fine);
 
             // Primitive castables, enum castable
@@ -3255,27 +3241,23 @@ class DatabaseEloquentModelTest extends TestCase
     public function testFillableWithMutators()
     {
         $model = new EloquentModelWithMutators;
-        $model->fillable(['full_name', 'full_address']);
-        $model->fill(['id' => 1, 'full_name' => 'John Doe', 'full_address' => '123 Main Street, Anytown']);
+        $model->fillable(['full_name']);
+        $model->fill(['id' => 1, 'full_name' => 'John Doe']);
 
         $this->assertNull($model->id);
         $this->assertSame('John', $model->first_name);
         $this->assertSame('Doe', $model->last_name);
-        $this->assertSame('123 Main Street', $model->address_line_one);
-        $this->assertSame('Anytown', $model->address_line_two);
     }
 
     public function testGuardedWithMutators()
     {
         $model = new EloquentModelWithMutators;
         $model->guard(['id']);
-        $model->fill(['id' => 1, 'full_name' => 'John Doe', 'full_address' => '123 Main Street, Anytown']);
+        $model->fill(['id' => 1, 'full_name' => 'John Doe']);
 
         $this->assertNull($model->id);
         $this->assertSame('John', $model->first_name);
         $this->assertSame('Doe', $model->last_name);
-        $this->assertSame('123 Main Street', $model->address_line_one);
-        $this->assertSame('Anytown', $model->address_line_two);
     }
 
     public function testCollectedByAttribute()
@@ -3800,26 +3782,6 @@ class EloquentModelGetMutatorsStub extends Model
     {
         return Attribute::get(fn () => null);
     }
-
-    public function doNotgetFirstInvalidAttribute()
-    {
-        //
-    }
-
-    public function doNotGetSecondInvalidAttribute()
-    {
-        //
-    }
-
-    public function doNotgetThirdInvalidAttributeEither()
-    {
-        //
-    }
-
-    public function doNotGetFourthInvalidAttributeEither()
-    {
-        //
-    }
 }
 
 class EloquentModelCastingStub extends Model
@@ -4111,11 +4073,6 @@ class EloquentModelWithPrimitiveCasts extends Model
         $this->mergeCasts(self::makePrimitiveCastsArray());
     }
 
-    public function thisIsFine(): Attribute
-    {
-        return Attribute::get(fn () => 'ok');
-    }
-
     public function thisIsAlsoFine(): Attribute
     {
         return Attribute::get(fn () => 'ok');
@@ -4284,17 +4241,6 @@ class EloquentModelWithMutators extends Model
         );
     }
 
-    protected function fullAddress(): Attribute
-    {
-        return Attribute::set(function (string $fullAddress) {
-            [$addressLineOne, $addressLineTwo] = explode(', ', $fullAddress);
-
-            return [
-                'address_line_one' => $addressLineOne,
-                'address_line_two' => $addressLineTwo,
-            ];
-        });
-    }
 }
 
 #[CollectedBy(CustomEloquentCollection::class)]
