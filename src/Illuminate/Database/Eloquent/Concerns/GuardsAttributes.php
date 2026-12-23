@@ -247,7 +247,7 @@ trait GuardsAttributes
      */
     protected function isGuardableColumn($key)
     {
-        if ($this->hasSetMutator($key) || $this->hasAttributeSetMutator($key) || $this->isClassCastable($key)) {
+        if ($this->hasAttributeSetMutator($key) || $this->isClassCastable($key)) {
             return true;
         }
 

@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Query\Grammars\Grammar;
@@ -196,11 +197,13 @@ class DatabaseEloquentPivotTestMutatorStub extends Pivot
 {
     private $mutatorCalled = false;
 
-    public function setFooAttribute($value)
+    protected function foo(): Attribute
     {
-        $this->mutatorCalled = true;
+        return Attribute::set(function ($value) {
+            $this->mutatorCalled = true;
 
-        return $value;
+            return $value;
+        });
     }
 
     public function getMutatorCalled()

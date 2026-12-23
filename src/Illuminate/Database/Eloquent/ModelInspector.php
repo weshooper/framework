@@ -338,10 +338,6 @@ class ModelInspector
      */
     protected function getCastType($column, $model)
     {
-        if ($model->hasGetMutator($column) || $model->hasSetMutator($column)) {
-            return 'accessor';
-        }
-
         if ($model->hasAttributeMutator($column)) {
             return 'attribute';
         }

@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Database;
 
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Model as Eloquent;
@@ -840,9 +841,9 @@ class TestEloquentCollectionModel extends Model
     protected $visible = ['visible'];
     protected $hidden = ['hidden'];
 
-    public function getTestAttribute()
+    protected function test(): Attribute
     {
-        return 'test';
+        return Attribute::get(fn () => 'test');
     }
 }
 
@@ -901,14 +902,14 @@ class EloquentAppendingTestUserModel extends Model
     public $timestamps = false;
     protected $appends = ['appended_field'];
 
-    public function getAppendedFieldAttribute()
+    protected function appendedField(): Attribute
     {
-        return 'hello';
+        return Attribute::get(fn () => 'hello');
     }
 
-    public function getOtherAppendedFieldAttribute()
+    protected function otherAppendedField(): Attribute
     {
-        return 'bye';
+        return Attribute::get(fn () => 'bye');
     }
 
     public function articles()

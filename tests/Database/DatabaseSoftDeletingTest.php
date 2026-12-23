@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Database;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -40,9 +41,9 @@ class DatabaseSoftDeletingTest extends TestCase
     {
         $model = new class(['deleted_at' => '2018-12-29 13:59:39']) extends SoftDeletingModel
         {
-            protected function getDeletedAtAttribute()
+            protected function deletedAt(): Attribute
             {
-                return 'expected';
+                return Attribute::get(fn () => 'expected');
             }
         };
 

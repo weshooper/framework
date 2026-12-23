@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Http\Fixtures;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
@@ -18,8 +19,8 @@ class Post extends Model
      *
      * @return bool
      */
-    public function getIsPublishedAttribute()
+    protected function isPublished(): Attribute
     {
-        return true;
+        return Attribute::get(fn () => true);
     }
 }

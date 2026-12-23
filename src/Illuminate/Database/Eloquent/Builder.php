@@ -1474,8 +1474,7 @@ class Builder implements BuilderContract
             $timestamp = $this->model->freshTimestampString();
 
             if (
-                $this->model->hasSetMutator($column)
-                || $this->model->hasAttributeSetMutator($column)
+                $this->model->hasAttributeSetMutator($column)
                 || $this->model->hasCast($column)
             ) {
                 $timestamp = $this->model->newInstance()

@@ -3557,24 +3557,20 @@ class EloquentModelStub extends Model
     protected $guarded = [];
     protected $casts = ['castedFloat' => 'float'];
 
-    public function getListItemsAttribute($value)
+    protected function listItems(): Attribute
     {
-        return json_decode($value, true);
+        return Attribute::make(
+            get: fn ($value) => json_decode($value, true),
+            set: fn ($value) => json_encode($value),
+        );
     }
 
-    public function setListItemsAttribute($value)
+    protected function password(): Attribute
     {
-        $this->attributes['list_items'] = json_encode($value);
-    }
-
-    public function getPasswordAttribute()
-    {
-        return '******';
-    }
-
-    public function setPasswordAttribute($value)
-    {
-        $this->attributes['password_hash'] = sha1($value);
+        return Attribute::make(
+            get: fn () => '******',
+            set: fn ($value) => ['password_hash' => sha1($value)],
+        );
     }
 
     public function belongsToStub()
@@ -3617,9 +3613,9 @@ class EloquentModelStub extends Model
         return [];
     }
 
-    public function getAppendableAttribute()
+    protected function appendable(): Attribute
     {
-        return 'appended';
+        return Attribute::get(fn () => 'appended');
     }
 
     public function scopePublished(Builder $builder)
@@ -3755,19 +3751,19 @@ class EloquentModelAppendsStub extends Model
 {
     protected $appends = ['is_admin', 'camelCased', 'StudlyCased'];
 
-    public function getIsAdminAttribute()
+    protected function isAdmin(): Attribute
     {
-        return 'admin';
+        return Attribute::get(fn () => 'admin');
     }
 
-    public function getCamelCasedAttribute()
+    protected function camelCased(): Attribute
     {
-        return 'camelCased';
+        return Attribute::get(fn () => 'camelCased');
     }
 
-    public function getStudlyCasedAttribute()
+    protected function studlyCased(): Attribute
     {
-        return 'StudlyCased';
+        return Attribute::get(fn () => 'StudlyCased');
     }
 }
 
@@ -3790,19 +3786,19 @@ class EloquentModelGetMutatorsStub extends Model
         static::$mutatorCache = [];
     }
 
-    public function getFirstNameAttribute()
+    protected function firstName(): Attribute
     {
-        //
+        return Attribute::get(fn () => null);
     }
 
-    public function getMiddleNameAttribute()
+    protected function middleName(): Attribute
     {
-        //
+        return Attribute::get(fn () => null);
     }
 
-    public function getLastNameAttribute()
+    protected function lastName(): Attribute
     {
-        //
+        return Attribute::get(fn () => null);
     }
 
     public function doNotgetFirstInvalidAttribute()
@@ -4115,9 +4111,9 @@ class EloquentModelWithPrimitiveCasts extends Model
         $this->mergeCasts(self::makePrimitiveCastsArray());
     }
 
-    public function getThisIsFineAttribute($value)
+    public function thisIsFine(): Attribute
     {
-        return 'ok';
+        return Attribute::get(fn () => 'ok');
     }
 
     public function thisIsAlsoFine(): Attribute
@@ -4288,12 +4284,16 @@ class EloquentModelWithMutators extends Model
         );
     }
 
-    public function setFullAddressAttribute($fullAddress)
+    protected function fullAddress(): Attribute
     {
-        [$addressLineOne, $addressLineTwo] = explode(', ', $fullAddress);
+        return Attribute::set(function (string $fullAddress) {
+            [$addressLineOne, $addressLineTwo] = explode(', ', $fullAddress);
 
-        $this->attributes['address_line_one'] = $addressLineOne;
-        $this->attributes['address_line_two'] = $addressLineTwo;
+            return [
+                'address_line_one' => $addressLineOne,
+                'address_line_two' => $addressLineTwo,
+            ];
+        });
     }
 }
 

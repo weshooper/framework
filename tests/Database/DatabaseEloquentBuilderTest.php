@@ -2899,7 +2899,6 @@ class DatabaseEloquentBuilderTest extends TestCase
         $model->expects('usesTimestamps')->returns(true);
         $model->expects('getUpdatedAtColumn')->times(2)->returns('updated_at');
         $model->expects('freshTimestampString')->returns('2026-03-26 00:00:00');
-        $model->expects('hasSetMutator')->returns(false);
         $model->expects('hasAttributeSetMutator')->returns(false);
         $model->expects('hasCast')->returns(false);
         $builder->setModel($model);
@@ -2922,7 +2921,6 @@ class DatabaseEloquentBuilderTest extends TestCase
         $model->expects('usesTimestamps')->returns(true);
         $model->expects('getUpdatedAtColumn')->times(2)->returns('updated_at');
         $model->expects('freshTimestampString')->returns('2026-03-26 00:00:00');
-        $model->expects('hasSetMutator')->returns(false);
         $model->expects('hasAttributeSetMutator')->returns(false);
         $model->expects('hasCast')->returns(false);
         $builder->setModel($model);

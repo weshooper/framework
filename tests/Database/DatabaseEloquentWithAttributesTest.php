@@ -150,14 +150,12 @@ class WithAttributesModel extends Model
         'type' => WithAttributesEnum::class,
     ];
 
-    public function setFirstNameAttribute(string $value): void
+    protected function firstName(): Attribute
     {
-        $this->attributes['first_name'] = strtolower($value);
-    }
-
-    public function getFirstNameAttribute(?string $value): string
-    {
-        return ucfirst($value);
+        return Attribute::make(
+            get: fn (?string $value) => ucfirst($value),
+            set: fn (string $value) => strtolower($value),
+        );
     }
 
     protected function lastName(): Attribute

@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Database\EloquentBelongsToManyTest;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -2037,9 +2038,9 @@ class PostTagPivot extends Pivot
 {
     protected $table = 'posts_tags';
 
-    public function getCreatedAtAttribute($value)
+    protected function createdAt(): Attribute
     {
-        return Carbon::parse($value)->format('U');
+        return Attribute::get(fn ($value) => Carbon::parse($value)->format('U'));
     }
 
     public function scopeActive($query)

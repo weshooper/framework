@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Database\Fixtures\Models\IntTimestampCasts;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class UserWithUpdatedAtViaMutator extends Model
@@ -10,12 +11,8 @@ class UserWithUpdatedAtViaMutator extends Model
 
     protected $fillable = ['email', 'updated_at'];
 
-    public function setUpdatedAtAttribute($value)
+    protected function updatedAt(): Attribute
     {
-        if (! $this->id) {
-            return;
-        }
-
-        $this->updated_at = $value;
+        return Attribute::set(fn ($value) => $this->id ? $this->fromDateTime($value) : [])->withoutObjectCaching();
     }
 }

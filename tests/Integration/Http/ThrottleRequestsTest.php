@@ -6,6 +6,7 @@ use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\GlobalLimit;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Container\Container;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -585,8 +586,8 @@ class ThrottleRequestsTest extends TestCase
 
 class UserWithAccessor extends User
 {
-    public function getRateLimitingAttribute(): int
+    protected function rateLimiting(): Attribute
     {
-        return 1;
+        return Attribute::get(fn () => 1);
     }
 }

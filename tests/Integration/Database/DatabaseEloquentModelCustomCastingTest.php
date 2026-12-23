@@ -342,18 +342,20 @@ class TestEloquentModelWithCustomCast extends Model
         'anniversary_on_without_object_caching' => DateTimezoneCasterWithoutObjectCaching::class.':America/New_York',
     ];
 
-    protected function getTobAttribute(?string $value): ?string
+    protected function tob(): \Illuminate\Database\Eloquent\Casts\Attribute
     {
-        if ($value === null) {
-            return null;
-        }
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function (?string $value) {
+            if ($value === null) {
+                return null;
+            }
 
-        if (isset($this->attributes['dob'])) {
-            return Carbon::parse($this->attributes['dob'])->toDateString().' '.
-                Carbon::parse($value)->toTimeString();
-        }
+            if (isset($this->attributes['dob'])) {
+                return Carbon::parse($this->attributes['dob'])->toDateString().' '.
+                    Carbon::parse($value)->toTimeString();
+            }
 
-        return Carbon::parse($value)->toDateTimeString();
+            return Carbon::parse($value)->toDateTimeString();
+        });
     }
 
     /**

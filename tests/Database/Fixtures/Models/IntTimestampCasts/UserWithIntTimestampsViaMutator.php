@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Database\Fixtures\Models\IntTimestampCasts;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -11,23 +12,19 @@ class UserWithIntTimestampsViaMutator extends Model
 
     protected $fillable = ['email'];
 
-    protected function getUpdatedAtAttribute($value)
+    protected function updatedAt(): Attribute
     {
-        return Carbon::parse($value);
+        return Attribute::make(
+            get: fn ($value) => Carbon::parse($value),
+            set: fn ($value) => Carbon::parse($value)->getTimestamp(),
+        )->withoutObjectCaching();
     }
 
-    protected function setUpdatedAtAttribute($value)
+    protected function createdAt(): Attribute
     {
-        $this->attributes['updated_at'] = Carbon::parse($value)->getTimestamp();
-    }
-
-    protected function getCreatedAtAttribute($value)
-    {
-        return Carbon::parse($value);
-    }
-
-    protected function setCreatedAtAttribute($value)
-    {
-        $this->attributes['created_at'] = Carbon::parse($value)->getTimestamp();
+        return Attribute::make(
+            get: fn ($value) => Carbon::parse($value),
+            set: fn ($value) => Carbon::parse($value)->getTimestamp(),
+        )->withoutObjectCaching();
     }
 }

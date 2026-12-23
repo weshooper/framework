@@ -470,7 +470,6 @@ trait HasAttributes
 
         return array_key_exists($key, $this->attributes) ||
             array_key_exists($key, $this->casts) ||
-            $this->hasGetMutator($key) ||
             $this->hasAttributeMutator($key) ||
             $this->isClassCastable($key);
     }
@@ -659,17 +658,6 @@ trait HasAttributes
     }
 
     /**
-     * Determine if a get mutator exists for an attribute.
-     *
-     * @param  string  $key
-     * @return bool
-     */
-    public function hasGetMutator($key)
-    {
-        return method_exists($this, 'get'.Str::studly($key).'Attribute');
-    }
-
-    /**
      * Determine if a "Attribute" return type marked mutator exists for an attribute.
      *
      * @param  string  $key
@@ -719,21 +707,7 @@ trait HasAttributes
      */
     public function hasAnyGetMutator($key)
     {
-        return $this->hasGetMutator($key) || $this->hasAttributeGetMutator($key);
-    }
-
-    /**
-     * Get the value of an attribute using its mutator.
-     *
-     * @param  string  $key
-     * @param  mixed  $value
-     * @return mixed
-     */
-    protected function mutateAttribute($key, $value)
-    {
-        $this->mergeAttributesFromCachedCasts();
-
-        return $this->{'get'.Str::studly($key).'Attribute'}($value);
+        return $this->hasAttributeGetMutator($key);
     }
 
     /**
@@ -777,15 +751,12 @@ trait HasAttributes
     {
         if ($this->isClassCastable($key)) {
             $value = $this->getClassCastableAttributeValue($key, $value);
-        } elseif (isset(static::$getAttributeMutatorCache[get_class($this)][$key]) &&
-                  static::$getAttributeMutatorCache[get_class($this)][$key] === true) {
+        } else {
             $value = $this->mutateAttributeMarkedAttribute($key, $value);
 
             $value = $value instanceof DateTimeInterface
                 ? $this->serializeDate($value)
                 : $value;
-        } else {
-            $value = $this->mutateAttribute($key, $value);
         }
 
         return $value instanceof Arrayable ? $value->toArray() : $value;
@@ -1089,9 +1060,7 @@ trait HasAttributes
         // First we will check for the presence of a mutator for the set operation
         // which simply lets the developers tweak the attribute as it is set on
         // this model, such as "json_encoding" a listing of data for storage.
-        if ($this->hasSetMutator($key)) {
-            return $this->setMutatedAttributeValue($key, $value);
-        } elseif ($this->hasAttributeSetMutator($key)) {
+        if ($this->hasAttributeSetMutator($key)) {
             return $this->setAttributeMarkedMutatedAttributeValue($key, $value);
         }
 
@@ -1141,17 +1110,6 @@ trait HasAttributes
     }
 
     /**
-     * Determine if a set mutator exists for an attribute.
-     *
-     * @param  string  $key
-     * @return bool
-     */
-    public function hasSetMutator($key)
-    {
-        return method_exists($this, 'set'.Str::studly($key).'Attribute');
-    }
-
-    /**
      * Determine if an "Attribute" return type marked set mutator exists for an attribute.
      *
      * @param  string  $key
@@ -1175,20 +1133,6 @@ trait HasAttributes
                     $returnType instanceof ReflectionNamedType &&
                     $returnType->getName() === Attribute::class &&
                     is_callable($this->{$method}()->set);
-    }
-
-    /**
-     * Set the value of an attribute using its mutator.
-     *
-     * @param  string  $key
-     * @param  mixed  $value
-     * @return mixed
-     */
-    protected function setMutatedAttributeValue($key, $value)
-    {
-        $this->mergeAttributesFromCachedCasts();
-
-        return $this->{'set'.Str::studly($key).'Attribute'}($value);
     }
 
     /**
@@ -2455,9 +2399,7 @@ trait HasAttributes
         // If the attribute has a get mutator, we will call that then return what
         // it returns as the value, which is useful for transforming values on
         // retrieval from the model to a form that is more useful for usage.
-        if ($this->hasGetMutator($key)) {
-            return $this->mutateAttribute($key, $value);
-        } elseif ($this->hasAttributeGetMutator($key)) {
+        if ($this->hasAttributeGetMutator($key)) {
             return $this->mutateAttributeMarkedAttribute($key, $value);
         }
 
@@ -2592,23 +2534,9 @@ trait HasAttributes
             ->mapWithKeys(fn ($match) => [lcfirst(static::$snakeAttributes ? Str::snake($match) : $match) => true])
             ->all();
 
-        static::$mutatorCache[$class] = (new Collection(static::getMutatorMethods($class)))
-            ->merge($attributeMutatorMethods)
+        static::$mutatorCache[$class] = (new Collection($attributeMutatorMethods))
             ->map(fn ($match) => lcfirst(static::$snakeAttributes ? Str::snake($match) : $match))
             ->all();
-    }
-
-    /**
-     * Get all of the attribute mutator methods.
-     *
-     * @param  mixed  $class
-     * @return array
-     */
-    protected static function getMutatorMethods($class)
-    {
-        preg_match_all('/(?<=^|;)get([^;]+?)Attribute(;|$)/', implode(';', get_class_methods($class)), $matches);
-
-        return $matches[1];
     }
 
     /**
