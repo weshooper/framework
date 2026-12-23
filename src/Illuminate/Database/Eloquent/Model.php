@@ -297,9 +297,9 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     protected static array $isMassPrunable;
 
     /**
-     * Cache of resolved class attributes.
+     * Cache of resolved class attributes, keyed by model class, attribute class and property.
      *
-     * @var array<class-string<self>, array<class-string, mixed>>
+     * @var array<class-string<self>, array<class-string, array<string, mixed>>>
      */
     protected static array $classAttributes = [];
 
@@ -2761,11 +2761,12 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     protected static function resolveClassAttribute(string $attributeClass, ?string $property = null, ?string $class = null)
     {
         $class ??= static::class;
+        $property ??= '';
 
-        $cacheKey = $class.'@'.$attributeClass.'@'.$property;
+        $resolved = static::$classAttributes[$class][$attributeClass] ?? null;
 
-        if (array_key_exists($cacheKey, static::$classAttributes)) {
-            return static::$classAttributes[$cacheKey];
+        if ($resolved !== null && array_key_exists($property, $resolved)) {
+            return $resolved[$property];
         }
 
         try {
@@ -2777,7 +2778,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
                 if (count($attributes) > 0) {
                     $instance = $attributes[0]->newInstance();
 
-                    return static::$classAttributes[$cacheKey] = $property ? $instance->{$property} : $instance;
+                    return static::$classAttributes[$class][$attributeClass][$property] = $property ? $instance->{$property} : $instance;
                 }
 
                 foreach ($reflection->getTraits() as $trait) {
@@ -2786,7 +2787,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
                     if (count($attributes) > 0) {
                         $instance = $attributes[0]->newInstance();
 
-                        return static::$classAttributes[$cacheKey] = $property ? $instance->{$property} : $instance;
+                        return static::$classAttributes[$class][$attributeClass][$property] = $property ? $instance->{$property} : $instance;
                     }
                 }
             } while ($reflection = $reflection->getParentClass());
@@ -2794,7 +2795,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             //
         }
 
-        return static::$classAttributes[$cacheKey] = null;
+        return static::$classAttributes[$class][$attributeClass][$property] = null;
     }
 
     /**
