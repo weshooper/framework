@@ -22,11 +22,11 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 use function array_key_exists;
 use function call_user_func;
+use function count;
 use function in_array;
 use function is_null;
 use function is_string;
@@ -930,14 +930,25 @@ trait HasRelationships
      */
     protected function guessBelongsToManyRelation()
     {
-        $caller = Arr::first(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS), function ($trace): bool {
-            return ! in_array(
-                $trace['function'],
-                array_merge(static::$manyMethods, ['guessBelongsToManyRelation'])
-            );
-        });
+        $methods = [...static::$manyMethods, 'guessBelongsToManyRelation'];
 
-        return $caller['function'] ?? null;
+        // The calling relation method is nearly always within the first few frames, so
+        // we will check a short backtrace before resorting to the full call stack...
+        foreach ([5, 0] as $limit) {
+            $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, $limit);
+
+            foreach ($trace as $frame) {
+                if (! in_array($frame['function'], $methods)) {
+                    return $frame['function'];
+                }
+            }
+
+            if (count($trace) < $limit) {
+                break;
+            }
+        }
+
+        return null;
     }
 
     /**

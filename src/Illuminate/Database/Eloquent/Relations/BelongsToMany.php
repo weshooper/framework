@@ -209,7 +209,7 @@ class BelongsToMany extends Relation
             return $table;
         }
 
-        if (isset(class_uses_recursive($model)[AsPivot::class])) {
+        if ($model instanceof Pivot || isset(class_uses_recursive($model)[AsPivot::class])) {
             $this->using($table);
         }
 
