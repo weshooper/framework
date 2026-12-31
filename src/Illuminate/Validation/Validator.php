@@ -596,6 +596,10 @@ class Validator implements ValidatorContract
      */
     protected function shouldBeExcluded($attribute)
     {
+        if ($this->excludeAttributes === []) {
+            return false;
+        }
+
         $prefix = '';
 
         foreach (explode('.', $attribute) as $segment) {
@@ -1047,8 +1051,8 @@ class Validator implements ValidatorContract
         // In case the attribute has any rule that indicates that the field is required
         // and that rule already failed then we should stop validation at this point
         // as now there is no point in calling other rules with this field empty.
-        return $this->hasRule($attribute, $this->implicitRules) &&
-               isset($this->failedRules[$cleanedAttribute]) &&
+        return isset($this->failedRules[$cleanedAttribute]) &&
+               $this->hasRule($attribute, $this->implicitRules) &&
                array_intersect(array_keys($this->failedRules[$cleanedAttribute]), $this->implicitRules);
     }
 
