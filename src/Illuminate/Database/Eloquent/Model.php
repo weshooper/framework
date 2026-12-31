@@ -2113,7 +2113,9 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function newPivot(self $parent, array $attributes, $table, $exists, $using = null)
     {
-        return $using ? $using::fromRawAttributes($parent, $attributes, $table, $exists)
+        // Existing pivots are filled with raw database values, so there is nothing to convert...
+        return $using || $exists
+            ? ($using ?: Pivot::class)::fromRawAttributes($parent, $attributes, $table, $exists)
             : Pivot::fromAttributes($parent, $attributes, $table, $exists);
     }
 
