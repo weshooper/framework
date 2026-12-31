@@ -943,11 +943,9 @@ class Rule
 
         $wrapped = Arr::wrap($data);
 
-        if ($wrapped !== $lastData) {
-            [$lastData, $lastUndotted] = [$wrapped, Arr::undot($wrapped)];
-        }
+        $undotted = $wrapped === $lastData ? $lastUndotted : Arr::undot($wrapped);
 
-        $parser = new ValidationRuleParser($lastUndotted);
+        $parser = new ValidationRuleParser($undotted);
 
         if (is_array($rules) && ! array_is_list($rules)) {
             $nested = [];
@@ -961,6 +959,11 @@ class Rule
             $rules = [$attribute => $rules];
         }
 
-        return $parser->explode(ValidationRuleParser::filterConditionalRules($rules, $data));
+        $compiled = $parser->explode(ValidationRuleParser::filterConditionalRules($rules, $data));
+
+        // Nested rules compile against their own data, so remember this data last...
+        [$lastData, $lastUndotted] = [$wrapped, $undotted];
+
+        return $compiled;
     }
 }
