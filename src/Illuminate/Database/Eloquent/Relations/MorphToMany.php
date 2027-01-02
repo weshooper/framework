@@ -144,13 +144,12 @@ class MorphToMany extends BelongsToMany
      */
     public function newPivot(array $attributes = [], $exists = false)
     {
-        $using = $this->using;
+        $using = $this->using ?? ($exists ? MorphPivot::class : null);
 
         $attributes = array_merge([$this->morphType => $this->morphClass], $attributes);
 
-        // Existing pivots are filled with raw database values, so there is nothing to convert...
-        $pivot = $using || $exists
-            ? ($using ?: MorphPivot::class)::fromRawAttributes($this->parent, $attributes, $this->table, $exists)
+        $pivot = $using
+            ? $using::fromRawAttributes($this->parent, $attributes, $this->table, $exists)
             : MorphPivot::fromAttributes($this->parent, $attributes, $this->table, $exists);
 
         $pivot->setPivotKeys($this->foreignPivotKey, $this->relatedPivotKey)
